@@ -10,6 +10,7 @@ from app.services.capi import dispatch_purchase_events
 from app.services.ip_geo import resolve_country_code
 from app.services.phone import normalize_moroccan_phone, validate_moroccan_phone
 from app.services.sheet_webhook import notify_google_sheet
+from app.services.whatsapp import notify_customer_whatsapp
 
 logger = logging.getLogger(__name__)
 
@@ -106,6 +107,12 @@ def create_order(db: Session, data: OrderCreate, client_ip: str | None, user_age
 
     db.commit()
     db.refresh(order)
+
+    try:
+        notify_customer_whatsapp(order)
+    except Exception as exc:
+        logger.warning("Customer WhatsApp notification failed after order creation: %s", exc)
+
     return order, sent
 
 

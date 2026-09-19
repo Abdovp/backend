@@ -30,6 +30,10 @@ class Settings:
     database_url: str | None
     cors_origins: list[str]
     google_sheets_webhook_url: str | None
+    whatsapp_enabled: bool
+    whatsapp_token: str | None
+    whatsapp_phone_number_id: str | None
+    whatsapp_api_version: str
     meta_pixel_id: str | None
     meta_access_token: str | None
     meta_api_version: str
@@ -66,6 +70,11 @@ class Settings:
             ]
 
         self.google_sheets_webhook_url = _env("GOOGLE_SHEETS_WEBHOOK_URL", "GOOGLE_SHEET_WEBHOOK_URL")
+
+        self.whatsapp_enabled = _env_bool("WHATSAPP_ENABLED", False)
+        self.whatsapp_token = _env("WHATSAPP_TOKEN", "META_WHATSAPP_TOKEN")
+        self.whatsapp_phone_number_id = _env("WHATSAPP_PHONE_NUMBER_ID", "META_WHATSAPP_PHONE_NUMBER_ID")
+        self.whatsapp_api_version = _env("WHATSAPP_API_VERSION") or "v20.0"
 
         self.meta_pixel_id = _env("META_PIXEL_ID", "FACEBOOK_PIXEL_ID")
         self.meta_access_token = _env("META_ACCESS_TOKEN", "FACEBOOK_CAPI_TOKEN")
