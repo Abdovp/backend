@@ -72,11 +72,8 @@ def get_admin_metrics(
         ).all()
     )
 
+    # Traffic exclusions apply to analytics events, not persisted orders or revenue.
     order_filters = [Order.created_at >= start, Order.created_at < end]
-    if morocco_only:
-        order_filters.append(_morocco_order_filter())
-    if exclude_ips:
-        order_filters.append(or_(Order.client_ip == None, Order.client_ip.not_in(exclude_ips)))
 
     orders = db.scalars(select(Order).where(*order_filters).options(joinedload(Order.items))).unique().all()
     order_count = len(orders)
@@ -150,10 +147,6 @@ def get_admin_metrics(
         ) or 0
 
         day_order_filters = [Order.created_at >= day_start, Order.created_at < day_end]
-        if morocco_only:
-            day_order_filters.append(_morocco_order_filter())
-        if exclude_ips:
-            day_order_filters.append(or_(Order.client_ip == None, Order.client_ip.not_in(exclude_ips)))
         day_orders = db.scalars(select(Order).where(*day_order_filters)).all()
         day_revenue = round(sum(float(order.total) for order in day_orders), 2)
         daily.append(
